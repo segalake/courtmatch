@@ -6,6 +6,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useApp } from '../lib/store';
 import { useTheme } from '../components/ui';
+import { WebAlertHost } from '../components/WebAlertHost';
 
 export default function RootLayout() {
   const t = useTheme();
@@ -68,7 +69,9 @@ export default function RootLayout() {
         <Stack.Screen name="feedback" options={{ title: 'Feedback' }} />
         <Stack.Screen name="ideas" options={{ title: 'Growth ideas' }} />
         <Stack.Screen name="offers" options={{ title: 'Invitations' }} />
+        <Stack.Screen name="+not-found" options={{ headerShown: false }} />
       </Stack>
+      <WebAlertHost />
     </SafeAreaProvider>
   );
 }
