@@ -1,13 +1,24 @@
 {
   "expo": {
-    "name": "tennis-league",
-    "slug": "tennis-league",
+    "name": "CourtMatch",
+    "slug": "courtmatch",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.courtmatch.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "CourtMatch uses the microphone so you can speak your weekly availability.",
+        "NSSpeechRecognitionUsageDescription": "CourtMatch turns what you say into availability slots.",
+        "NSCalendarsUsageDescription": "CourtMatch adds your matches to your calendar.",
+        "NSCalendarsFullAccessUsageDescription": "CourtMatch adds your matches to your calendar.",
+        "NSCalendarsWriteOnlyAccessUsageDescription": "CourtMatch adds your matches to your calendar.",
+        "NSLocationWhenInUseUsageDescription": "CourtMatch uses your location to find nearby courts and the local forecast.",
+        "NSPhotoLibraryUsageDescription": "Pick a video of you playing so your level can be assessed.",
+        "NSCameraUsageDescription": "Record a video of you playing so your level can be assessed."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +27,63 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.courtmatch.app",
+      "permissions": [
+        "RECORD_AUDIO",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR",
+        "ACCESS_COARSE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "16.4"
+          },
+          "android": {
+            "minSdkVersion": 24
+          }
+        }
+      ],
+      "expo-video",
+      "expo-calendar",
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick a video of you playing so your level can be assessed.",
+          "cameraPermission": "Record a video of you playing so your level can be assessed."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "CourtMatch uses your location to find nearby courts and the local forecast."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "CourtMatch uses the microphone so you can speak your weekly availability.",
+          "speechRecognitionPermission": "CourtMatch turns what you say into availability slots.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ]
+    ],
+    "scheme": "courtmatch",
+    "experiments": {
+      "typedRoutes": false
     }
   }
 }
