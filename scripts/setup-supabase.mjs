@@ -60,17 +60,23 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) {
 // ---------- 2. auth: email codes
 step(2, 'Email sign-in with 6-digit codes');
 const codeEmail = (title) => `<h2>${title}</h2><p>Your CourtMatch code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p><p>It expires in 15 minutes. If you didn't ask for it, ignore this email.</p>`;
-await api('PATCH', `/projects/${ref}/config/auth`, {
-  external_email_enabled: true,
-  disable_signup: false,
-  mailer_otp_exp: 900,
-  mailer_otp_length: 6,
+const authBase = { external_email_enabled: true, disable_signup: false, mailer_otp_exp: 900, mailer_otp_length: 6 };
+const templates = {
   mailer_subjects_magic_link: 'Your CourtMatch code',
   mailer_templates_magic_link_content: codeEmail('Sign in to CourtMatch'),
   mailer_subjects_confirmation: 'Your CourtMatch code',
   mailer_templates_confirmation_content: codeEmail('Welcome to CourtMatch'),
-});
-console.log('  ✓ templates updated (note: Supabase\'s built-in mailer is rate-limited; add SMTP in Auth settings before inviting a whole league)');
+};
+try {
+  await api('PATCH', `/projects/${ref}/config/auth`, { ...authBase, ...templates });
+  console.log('  ✓ sign-in emails now contain the 6-digit code');
+} catch (e) {
+  if (!String(e.message).includes('entitlement_required')) throw e;
+  await api('PATCH', `/projects/${ref}/config/auth`, authBase);
+  console.log('  ! Supabase only allows custom email templates once the project uses your own email (SMTP).');
+  console.log(`    Set up SMTP at https://supabase.com/dashboard/project/${ref}/auth/smtp (e.g. Resend's free plan),`);
+  console.log('    then run this script again so sign-in emails include the 6-digit code.');
+}
 
 // ---------- keys
 const keys = await api('GET', `/projects/${ref}/api-keys?reveal=true`);
