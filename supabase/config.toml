@@ -1,0 +1,21 @@
+# Minimal Supabase CLI config for CourtMatch.
+project_id = "courtmatch"
+
+[auth]
+# Players sign in with a 6-digit email code (no deep links needed, works in Expo Go).
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+otp_length = 6
+otp_expiry = 900
+
+# These two check the caller themselves (service-role key from pg_cron, or an admin).
+[functions.send-push]
+verify_jwt = false
+
+[functions.weekly-schedule]
+verify_jwt = false
+
+[functions.transcribe]
+verify_jwt = true

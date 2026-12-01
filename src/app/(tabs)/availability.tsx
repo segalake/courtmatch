@@ -85,13 +85,15 @@ export default function Availability() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={speech.listening ? 'Stop listening' : 'Start speaking'}
+            disabled={speech.transcribing}
             onPress={speech.listening ? speech.stop : speech.start}
             style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: speech.listening ? t.danger : t.primary, alignItems: 'center', justifyContent: 'center' }}
           >
             <Ionicons name={speech.listening ? 'stop' : 'mic'} size={40} color="#fff" />
           </Pressable>
         </Row>
-        {speech.listening && <P style={{ textAlign: 'center' }}>{speech.partial || 'Listening…'}</P>}
+        {speech.listening && <P style={{ textAlign: 'center' }}>{speech.partial || (speech.mode === 'server' ? 'Recording… tap the button again when you are done.' : 'Listening…')}</P>}
+        {speech.transcribing && <P sub style={{ textAlign: 'center' }}>Understanding what you said…</P>}
         {speech.error && <P sub style={{ textAlign: 'center' }}>{speech.error}</P>}
         <Input value={text} onChangeText={setText} placeholder="…or type / use the keyboard mic" multiline onSubmitEditing={() => handleText(text)} />
         <Button title="Understand" icon="sparkles" variant="secondary" onPress={() => handleText(text)} disabled={!text.trim()} />

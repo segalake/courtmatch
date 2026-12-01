@@ -32,6 +32,11 @@ export default function Prizes() {
         <P sub>Entry fees collected {money(pool.collected)} + sponsors {money(pool.sponsor)} − platform fee {PLATFORM_FEE_PCT}% ({money(pool.platformFee)}). Pending entries: {money(pool.pending)}.</P>
         {d.playerIds.includes(me.id) && (myEntry?.status === 'paid'
           ? <Badge label="your entry is paid" color={t.primary} />
+          : s.live && myEntry ? <P sub>Your entry fee is recorded as pending. The league admin marks it paid once received.</P>
+          : s.live ? <Button title={`I'm paying my entry fee · ${money(d.entryFee)}`} icon="card" variant="secondary" onPress={() => {
+              s.payEntry(d.id, me.id);
+              Alert.alert('Recorded', 'Pay the organiser as agreed (cash, e-transfer…). They will mark it paid. In-app card payment comes with Stripe.');
+            }} />
           : <Button title={`Pay entry fee · ${money(d.entryFee)}`} icon="card" onPress={() => Alert.alert('Pay entry fee', `Pay ${money(d.entryFee)} for ${d.name}?\n\n(Demo: no real charge. Production uses Stripe — card, Apple Pay, Google Pay.)`, [
             { text: 'Cancel' }, { text: 'Pay', onPress: () => s.payEntry(d.id, me.id) },
           ])} />)}

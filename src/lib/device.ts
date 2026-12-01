@@ -109,3 +109,23 @@ export async function notifyNow(title: string, body: string, data: Record<string
     // ignore
   }
 }
+
+/**
+ * Expo push token for server-sent notifications (invitations, confirmations…).
+ * Needs a real device and an EAS project id (app.json → extra.eas.projectId, set by
+ * `eas init`). Android in Expo Go cannot receive remote push; use a development build.
+ */
+export async function getPushToken(): Promise<string | null> {
+  try {
+    if (Platform.OS === 'web') return null;
+    const Device = await import('expo-device');
+    if (!Device.isDevice) return null;
+    if (!(await ensureNotifications())) return null;
+    const Constants = (await import('expo-constants')).default;
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    if (!projectId) return null;
+    return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  } catch {
+    return null;
+  }
+}

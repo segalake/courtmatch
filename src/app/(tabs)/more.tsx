@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Alert, Switch } from 'react-native';
 import { Avatar, Card, Chip, H2, ListItem, P, Row, Screen, useTheme } from '../../components/ui';
 import { useApp, useMe } from '../../lib/store';
+import { supabase } from '../../lib/supabase';
 
 export default function More() {
   const t = useTheme();
@@ -14,6 +15,7 @@ export default function More() {
   const setMe = useApp((s) => s.setMe);
   const resetDemo = useApp((s) => s.resetDemo);
   const disputes = useApp((s) => s.matches.filter((m) => m.status === 'disputed').length);
+  const live = useApp((s) => s.live);
   const [showSwitch, setShowSwitch] = useState(false);
 
   const Toggle = ({ label, sub, value, onChange }: { label: string; sub: string; value: boolean; onChange: (v: boolean) => void }) => (
@@ -52,14 +54,22 @@ export default function More() {
         <Row>{[1, 2, 3].map((n) => <Chip key={n} label={`${n}`} selected={me.maxMatchesPerWeek === n} onPress={() => updatePlayer(me.id, { maxMatchesPerWeek: n })} />)}</Row>
       </Card>
 
-      <Card>
+      {live && (
+        <Card>
+          <H2>Account</H2>
+          <ListItem icon="log-out" title="Sign out" onPress={() => Alert.alert('Sign out?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => { supabase?.auth.signOut(); } }])} />
+          <ListItem icon="school" title="Replay onboarding" onPress={() => router.push('/onboarding')} />
+        </Card>
+      )}
+
+      {!live && <Card>
         <H2>Demo tools</H2>
         <P sub>No server yet: switch to another player to accept invitations, confirm scores, etc.</P>
         <ListItem icon="swap-horizontal" title="Act as another player" subtitle={`Currently: ${me.name}`} onPress={() => setShowSwitch(!showSwitch)} />
         {showSwitch && <Row>{players.map((p) => <Chip key={p.id} label={p.name} selected={p.id === me.id} onPress={() => { setMe(p.id); setShowSwitch(false); }} />)}</Row>}
         <ListItem icon="refresh" title="Reset demo data" onPress={() => Alert.alert('Reset demo?', 'All local changes will be lost.', [{ text: 'Cancel' }, { text: 'Reset', style: 'destructive', onPress: resetDemo }])} />
         <ListItem icon="school" title="Replay onboarding" onPress={() => router.push('/onboarding')} />
-      </Card>
+      </Card>}
     </Screen>
   );
 }

@@ -21,7 +21,9 @@ CourtMatch matches players, schedules matches, handles cancellations with instan
 | 💬 Feedback | Bugs, changes and feature requests (typed or dictated), with community upvotes and an admin status. |
 | 💡 Growth ideas | A catalogue of ways to grow to coaches, schools, clubs and sponsors, ranked by the team's analysis plus user star ratings. Users can add their own ideas. |
 
-The app currently runs **locally with demo data** (16 players, 5 courts, 3 divisions and a season of results), so every screen works right away. Use **More → Act as another player** to play the other side, for example to accept an invitation or confirm a score. To go multi-user, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+**Two modes:**
+- **Live league:** connect a Supabase backend and real players sign in with an emailed code. Everyone sees matches, invitations and scores update live, with push notifications. Setup takes about 10 minutes: see [docs/BACKEND.md](docs/BACKEND.md).
+- **Offline demo:** without a backend, the app runs locally with demo data (16 players, 5 courts, 3 divisions and a season of results). Use **More → Act as another player** to play the other side, for example to accept an invitation or confirm a score.
 
 ## Run it
 
@@ -57,6 +59,13 @@ npm test
 npm run typecheck
 ```
 
+Database tests (needs a local Postgres; see `supabase/tests/run-local.sh`):
+
+```bash
+npm run test:db
+```
+
 ## Docs
 
+- [docs/BACKEND.md](docs/BACKEND.md): setting up the live league on Supabase, security model, push notifications and how the microphone works on each platform.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): device compatibility, backend plan, the matching algorithm, **seven implementation options for cancellations and replacements**, video level assessment, payments and scaling.

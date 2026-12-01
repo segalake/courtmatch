@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Button, Card, Chip, H1, H2, Input, P, Row, Screen } from '../components/ui';
 import { LevelAssessment } from '../components/LevelAssessment';
-import { useApp } from '../lib/store';
+import { useApp, useRegions } from '../lib/store';
 import { ensureNotifications } from '../lib/device';
 
 export default function Onboarding() {
   const s = useApp();
   const me = s.players.find((p) => p.id === s.me)!;
   const [step, setStep] = useState(0);
+  const regions = useRegions();
   const [name, setName] = useState(me.name === 'You' ? '' : me.name);
 
   const finish = (to: string) => {
@@ -40,7 +41,7 @@ export default function Onboarding() {
           <H2>Where do you play?</H2>
           <Card>
             <P sub>Region</P>
-            <Row>{['North', 'South'].map((r) => <Chip key={r} label={r} selected={me.region === r} onPress={() => s.updatePlayer(me.id, { region: r })} />)}</Row>
+            <Row>{regions.map((r) => <Chip key={r} label={r} selected={me.region === r} onPress={() => s.updatePlayer(me.id, { region: r })} />)}</Row>
             <P sub>Courts you like (tap in order of preference)</P>
             <Row>
               {s.courts.map((c) => (
@@ -49,7 +50,8 @@ export default function Onboarding() {
               ))}
             </Row>
           </Card>
-          <Button title="Continue" disabled={!me.courtPrefs.length} onPress={() => setStep(3)} />
+          {s.courts.length === 0 && <P sub>No courts have been added yet{me.isAdmin ? ' — you can add them in More → Admin → Courts.' : '. Your league admin will add them; pick yours later in Availability.'}</P>}
+          <Button title="Continue" disabled={!me.courtPrefs.length && s.courts.length > 0} onPress={() => setStep(3)} />
         </>
       )}
       {step === 3 && (
